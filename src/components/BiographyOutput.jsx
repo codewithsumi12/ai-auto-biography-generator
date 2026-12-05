@@ -1,4 +1,6 @@
-// Output panel. Shows the generated biography with its word
+// Output panel. Shows the generated biography presented as a
+// document sheet - the resident's name as the sheet heading, a
+// small detail line under it, then the text - with its word
 // count, and actions to copy the text or save it as a draft.
 function BiographyOutput({
   biography,
@@ -7,8 +9,19 @@ function BiographyOutput({
   copied,
   onCopy,
   onSaveDraft,
+  resident,
 }) {
   const paragraphs = biography ? biography.split('\n\n') : []
+
+  const detailParts = []
+  if (resident) {
+    if (resident.age !== '' && resident.age !== undefined) {
+      detailParts.push('Age ' + resident.age)
+    }
+    if (resident.hometown) {
+      detailParts.push(resident.hometown)
+    }
+  }
 
   return (
     <section aria-labelledby="biography-output-heading" className="panel">
@@ -30,13 +43,22 @@ function BiographyOutput({
 
       {!isGenerating && biography && (
         <>
-          <article aria-label="Biography text" className="biography-text">
-            {paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </article>
+          <div className="sheet">
+            {resident && resident.fullName && (
+              <h3 className="sheet-title">{resident.fullName}</h3>
+            )}
+            {detailParts.length > 0 && (
+              <p className="sheet-meta">{detailParts.join(' · ')}</p>
+            )}
 
-          <p className="word-count">Word count: {wordCount}</p>
+            <article aria-label="Biography text" className="biography-text">
+              {paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </article>
+
+            <p className="word-count">Word count: {wordCount}</p>
+          </div>
 
           <div className="button-row">
             <button

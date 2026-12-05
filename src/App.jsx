@@ -177,6 +177,7 @@ function App() {
             copied={copied}
             onCopy={handleCopy}
             onSaveDraft={handleSaveDraft}
+            resident={lastGenerated ? lastGenerated.formData : null}
           />
         </div>
 
