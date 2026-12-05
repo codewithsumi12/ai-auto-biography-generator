@@ -1,10 +1,16 @@
 // Rule-based biography generator.
 //
 // Builds a short three-paragraph biography from the resident's
-// details using sentence templates. A few opening and closing
-// lines are picked at random so repeated use does not feel
-// mechanical. Optional fields are skipped gracefully, so the
-// text reads naturally even when only basic details are known.
+// details. The paragraphs follow the shape of a person's story:
+// where they come from and the life they have lived, the work
+// and interests that filled their days, and finally the moments
+// they are proud of and the hopes they hold for the future.
+// Sentence patterns are hand-written for each tone, with a few
+// variations picked at random so repeated use does not feel
+// mechanical. Every resident is presented with warmth and
+// dignity, never pity. Optional fields are skipped gracefully,
+// so the text reads naturally even when only basic details
+// are known.
 
 function getPronouns(gender) {
   if (gender === 'Female') {
@@ -85,97 +91,130 @@ function asSentence(text) {
   return trimmed + '.'
 }
 
+// Paragraph one: who the resident is, where they come from,
+// and the spirit with which they have lived their life.
 function buildIntroduction(data, firstName, p) {
-  const fromHome = data.hometown ? ' from ' + data.hometown : ''
-
   if (data.tone === 'Formal') {
-    const fromFormal = data.hometown
-      ? ' who originally hails from ' + data.hometown
+    const origin = data.hometown
+      ? ', and originally hails from ' + data.hometown
       : ''
-    return (
+    const first =
       data.fullName +
       ', aged ' +
       data.age +
       ', is a resident of the shelter' +
-      fromFormal +
-      '. ' +
+      origin +
+      '.'
+    const second =
       p.Possessive +
-      ' life has been marked by hard work, perseverance and a deep sense of responsibility towards ' +
+      ' life has been marked by steady work, perseverance and a deep' +
+      ' sense of responsibility towards ' +
       p.possessive +
-      ' family and community. ' +
+      ' family and community.'
+    const third =
       p.Subject +
-      ' is known among the staff and fellow residents for ' +
+      ' ' +
+      p.is +
+      ' known among the staff and fellow residents for ' +
       p.possessive +
-      ' calm nature and cooperative spirit.'
-    )
+      ' composed nature and cooperative spirit.'
+    return first + ' ' + second + ' ' + third
   }
 
   if (data.tone === 'Inspiring') {
     const began = data.hometown ? ' that began in ' + data.hometown : ''
-    return (
-      'Every life tells a story, and the story of ' +
+    const first =
+      'Some lives quietly teach us what strength looks like, and the' +
+      ' life of ' +
       data.fullName +
-      ' is one of strength and hope. At ' +
+      ' is one of them.'
+    const second =
+      'At ' +
       data.age +
       ', ' +
       firstName +
-      ' carries the experience of a lifetime' +
+      ' carries the wisdom of a long journey' +
       began +
-      '. ' +
-      p.Possessive +
-      ' journey reminds us that difficult times do not define a person; the courage to rise again does. Today, as a member of our shelter family, ' +
+      ' — a journey shaped by hard work, by loss, and by an unbroken' +
+      ' will to carry on.'
+    const third =
+      'Today, as a member of our shelter family, ' +
       firstName +
-      ' continues to inspire everyone who meets ' +
+      ' continues to show everyone around ' +
       p.object +
-      '.'
-    )
+      ' that dignity and hope do not fade with circumstance.'
+    return first + ' ' + second + ' ' + third
   }
 
   // Friendly (default)
-  const opener = pick([
-    'This is the story of ' +
-      data.fullName +
-      ', a cheerful ' +
+  const opener = data.hometown
+    ? pick([
+        data.fullName +
+          ' is a ' +
+          data.age +
+          '-year-old from ' +
+          data.hometown +
+          ', and today ' +
+          p.subject +
+          ' ' +
+          p.is +
+          ' a much-loved member of our shelter family.',
+        'Originally from ' +
+          data.hometown +
+          ', ' +
+          data.fullName +
+          ' is a ' +
+          data.age +
+          '-year-old who now calls our shelter ' +
+          p.possessive +
+          ' home.',
+      ])
+    : data.fullName +
+      ' is a ' +
       data.age +
-      '-year-old' +
-      fromHome +
-      '.',
-    'Meet ' +
-      data.fullName +
-      ', a warm-hearted ' +
-      data.age +
-      '-year-old' +
-      fromHome +
-      '.',
-  ])
+      '-year-old who now calls our shelter ' +
+      p.possessive +
+      ' home, and ' +
+      p.subject +
+      ' ' +
+      p.is +
+      ' a much-loved part of our everyday life here.'
   const journey = pick([
-    firstName +
-      "'s journey has seen many ups and downs, but " +
+    p.Possessive +
+      ' life has taken ' +
+      p.object +
+      ' through seasons of hard work and change, and ' +
       p.subject +
       ' ' +
       p.has +
-      ' faced every phase of life with courage and a smile.',
-    'Life has not always been easy for ' +
+      ' met each one with quiet courage.',
+    'The road that brought ' +
       firstName +
-      ', yet ' +
+      ' to us was not always an easy one, yet ' +
       p.subject +
       ' ' +
       p.has +
-      ' always found the strength to keep moving forward.',
+      ' travelled it with patience and grace.',
   ])
-  const today =
-    'Today, ' +
-    p.subject +
-    ' ' +
-    p.is +
-    ' a valued member of our shelter family, and ' +
-    p.possessive +
-    ' presence brings warmth to everyone around ' +
-    p.object +
-    '.'
+  const today = pick([
+    'Those who know ' +
+      p.object +
+      ' speak of ' +
+      p.possessive +
+      ' gentle manner, and of a ready smile that brightens the home.',
+    'Staff and fellow residents alike value ' +
+      p.possessive +
+      ' kindness, ' +
+      p.possessive +
+      ' warmth and the quiet calm that surrounds ' +
+      p.object +
+      '.',
+  ])
   return opener + ' ' + journey + ' ' + today
 }
 
+// Paragraph two: the working life, the interests that filled
+// the free hours, and the skills gathered along the way.
 function buildBackground(data, firstName, p) {
   const sentences = []
   const hobbies = splitList(data.hobbies)
@@ -190,32 +229,43 @@ function buildBackground(data, firstName, p) {
           article +
           ' ' +
           data.occupation +
-          ' and earned the respect of colleagues through years of sincere work.'
+          ', where ' +
+          p.subject +
+          ' earned the respect of colleagues through sincere and' +
+          ' dependable service.'
       )
     } else if (data.tone === 'Inspiring') {
       sentences.push(
-        firstName +
-          ' spent years working as ' +
+        'For years, ' +
+          firstName +
+          ' gave ' +
+          p.possessive +
+          ' strength and skill to work as ' +
           article +
           ' ' +
           data.occupation +
-          ', giving ' +
-          p.possessive +
-          ' best to the work and to the people around ' +
-          p.object +
-          '.'
+          ', building a life of dignity through honest labour.'
       )
     } else {
       sentences.push(
-        'Before coming to the shelter, ' +
-          firstName +
-          ' worked as ' +
-          article +
-          ' ' +
-          data.occupation +
-          ', a role ' +
-          p.subject +
-          ' carried out with great dedication.'
+        pick([
+          'For many years, ' +
+            firstName +
+            ' worked as ' +
+            article +
+            ' ' +
+            data.occupation +
+            ', a role ' +
+            p.subject +
+            ' carried out with pride and dedication.',
+          'Much of ' +
+            p.possessive +
+            ' working life was spent as ' +
+            article +
+            ' ' +
+            data.occupation +
+            ', and those days are still a source of well-earned pride.',
+        ])
       )
     }
   }
@@ -224,55 +274,82 @@ function buildBackground(data, firstName, p) {
     const hobbiesText = listToText(hobbies)
     if (data.tone === 'Formal') {
       sentences.push(
-        p.Subject +
-          ' has a keen interest in ' +
+        p.Possessive +
+          ' interests include ' +
           hobbiesText +
-          ', which continue to be a source of relaxation and engagement.'
+          ', which continue to provide relaxation and engagement.'
       )
     } else if (data.tone === 'Inspiring') {
       sentences.push(
-        'Even today, ' +
+        'Through every hardship, ' +
           p.possessive +
-          ' love for ' +
+          ' love of ' +
           hobbiesText +
-          ' keeps ' +
-          p.possessive +
-          ' spirit young and ' +
-          p.possessive +
-          ' days full of meaning.'
+          ' has remained a source of comfort and quiet joy.'
       )
     } else {
       sentences.push(
-        'In ' +
-          p.possessive +
-          ' free time, ' +
-          p.subject +
-          ' enjoys ' +
-          hobbiesText +
-          ', and these small joys keep ' +
-          p.possessive +
-          ' days bright and active.'
+        pick([
+          p.Possessive +
+            ' heart has always belonged to ' +
+            hobbiesText +
+            ', and these pastimes still bring ' +
+            p.object +
+            ' peace and pleasure.',
+          p.Subject +
+            ' ' +
+            p.has +
+            ' always made time for ' +
+            hobbiesText +
+            ', and these simple pleasures continue to brighten ' +
+            p.possessive +
+            ' days.',
+        ])
       )
     }
   }
 
   if (skills.length > 0) {
     const skillsText = listToText(skills)
+    // When a sentence has already covered work or interests, the
+    // skills sentence opens with a connecting phrase instead of
+    // repeating the same pattern.
+    const followsAnother = sentences.length > 0
     if (data.tone === 'Formal') {
       sentences.push(
         p.Possessive +
           ' skills include ' +
           skillsText +
-          ', which remain valuable to the shelter community.'
+          ', which remain of practical value to the shelter community.'
       )
     } else if (data.tone === 'Inspiring') {
       sentences.push(
-        p.Possessive +
-          ' skills include ' +
+        'Gifted in ' +
           skillsText +
-          ', and ' +
-          p.subject +
-          ' shares them generously, turning everyday moments into small acts of kindness.'
+          ', ' +
+          firstName +
+          ' shares those talents freely, lifting the spirits of' +
+          ' everyone around ' +
+          p.object +
+          '.'
+      )
+    } else if (followsAnother) {
+      sentences.push(
+        pick([
+          'Alongside this, ' +
+            p.subject +
+            ' ' +
+            p.is +
+            ' skilled in ' +
+            skillsText +
+            ', and is always ready to lend a hand to a fellow resident.',
+          p.Possessive +
+            ' skills include ' +
+            skillsText +
+            ', and fellow residents often benefit from ' +
+            p.possessive +
+            ' generous help.',
+        ])
       )
     } else {
       sentences.push(
@@ -281,45 +358,78 @@ function buildBackground(data, firstName, p) {
           skillsText +
           ', and ' +
           p.subject +
-          ' is always happy to lend a hand to fellow residents.'
+          ' ' +
+          p.is +
+          ' always ready to lend a hand to a fellow resident.'
       )
     }
   }
 
   if (sentences.length === 0) {
-    sentences.push(
-      firstName +
-        ' spends ' +
-        p.possessive +
-        ' days at the shelter taking part in daily activities and helping fellow residents whenever ' +
-        p.subject +
-        ' can.'
-    )
+    if (data.tone === 'Formal') {
+      sentences.push(
+        p.Subject +
+          ' ' +
+          p.is +
+          ' an active part of the daily life of the home, joining its' +
+          ' activities and helping fellow residents whenever ' +
+          p.subject +
+          ' can.'
+      )
+    } else if (data.tone === 'Inspiring') {
+      sentences.push(
+        'These days, ' +
+          p.possessive +
+          ' time is spent in the company of fellow residents — joining' +
+          ' the activities of the home and offering a helping hand' +
+          ' wherever one is needed.'
+      )
+    } else {
+      sentences.push(
+        firstName +
+          ' spends ' +
+          p.possessive +
+          ' days taking part in the daily life of the home — joining' +
+          ' in its activities, sharing meals and conversation, and' +
+          ' helping fellow residents whenever ' +
+          p.subject +
+          ' can.'
+      )
+    }
   }
 
   return sentences.join(' ')
 }
 
+// Paragraph three: the moments the resident is proud of, the
+// hopes held for the future, and a closing word from the shelter.
 function buildHighlightsAndGoals(data, firstName, p) {
   const sentences = []
 
   if (data.highlights) {
     if (data.tone === 'Formal') {
       sentences.push(
-        p.Possessive + ' life includes several notable experiences and achievements.'
+        p.Possessive +
+          ' life includes several experiences and achievements of note.'
       )
     } else if (data.tone === 'Inspiring') {
       sentences.push(
         p.Possessive +
-          ' life is a collection of moments that show what determination can achieve.'
+          ' journey holds moments that speak of what determination' +
+          ' and faith can achieve.'
       )
     } else {
       sentences.push(
-        'There is much in ' +
-          p.possessive +
-          ' life that ' +
-          p.subject +
-          ' looks back on with pride.'
+        pick([
+          'Looking back, there is much in ' +
+            p.possessive +
+            ' life that fills ' +
+            p.object +
+            ' with pride.',
+          'There are chapters of ' +
+            p.possessive +
+            ' life that are remembered with particular pride.',
+        ])
       )
     }
     sentences.push(asSentence(data.highlights))
@@ -328,57 +438,85 @@ function buildHighlightsAndGoals(data, firstName, p) {
   if (data.goals) {
     if (data.tone === 'Formal') {
       sentences.push(
-        'Looking ahead, ' + p.subject + ' has clear hopes for the time to come.'
+        'With regard to the future, ' +
+          p.subject +
+          ' ' +
+          p.has +
+          ' expressed the following hopes.'
       )
     } else if (data.tone === 'Inspiring') {
       sentences.push(
-        'The road ahead still holds dreams for ' +
+        'And the story is not finished yet. ' +
           firstName +
-          ', and ' +
-          p.subject +
-          ' pursues them with hope.'
+          ' still holds hopes for the road ahead, and speaks of them' +
+          ' with quiet determination.'
       )
     } else {
       sentences.push(
-        'When ' +
-          p.subject +
-          ' thinks about the future, ' +
-          p.possessive +
-          ' wishes are simple and heartfelt.'
+        pick([
+          'When the future comes up in conversation, ' +
+            p.possessive +
+            ' wishes prove simple and heartfelt.',
+          'As for the days ahead, ' +
+            p.possessive +
+            ' hopes are simple ones, held close to ' +
+            p.possessive +
+            ' heart.',
+        ])
       )
     }
     sentences.push(asSentence(data.goals))
   }
 
   if (sentences.length === 0) {
-    sentences.push(
-      firstName + ' is now beginning a new chapter of life at the shelter.'
-    )
+    if (data.tone === 'Formal') {
+      sentences.push(
+        firstName +
+          ' is presently beginning a new phase of life at the shelter,' +
+          ' and the staff will support ' +
+          p.object +
+          ' in settling in.'
+      )
+    } else if (data.tone === 'Inspiring') {
+      sentences.push(
+        'Now, a new chapter of ' +
+          p.possessive +
+          ' story is being written here, among people who care for ' +
+          p.object +
+          '.'
+      )
+    } else {
+      sentences.push(
+        firstName +
+          ' is now settling into a new chapter of life at the shelter,' +
+          ' surrounded by care, company and good conversation.'
+      )
+    }
   }
 
   if (data.tone === 'Formal') {
     sentences.push(
-      'The shelter is pleased to support ' +
+      'The shelter is pleased to have ' +
         firstName +
-        ', and we wish ' +
+        ' in its care, and we wish ' +
         p.object +
-        ' good health and happiness in the years ahead.'
+        ' continued good health and contentment in the years ahead.'
     )
   } else if (data.tone === 'Inspiring') {
     sentences.push(
-      'As ' +
-        firstName +
-        ' begins this new chapter, we stand beside ' +
+      'We are honoured to walk beside ' +
         p.object +
-        ' — because every story deserves a hopeful ending, and ' +
+        ' in this chapter of ' +
         p.possessive +
-        ' story is far from over.'
+        ' life, for a story of such courage deserves a hopeful' +
+        ' road ahead.'
     )
   } else {
     sentences.push(
-      'We are glad to have ' +
+      'We are truly glad to have ' +
         firstName +
-        ' with us, and we look forward to being a small part of the next chapter of ' +
+        ' with us, and we look forward to sharing the next chapter' +
+        ' of ' +
         p.possessive +
         ' story.'
     )
